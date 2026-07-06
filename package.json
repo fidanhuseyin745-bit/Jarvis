@@ -1,0 +1,29 @@
+{
+  "name": "jarvis",
+  "version": "1.0.0",
+  "description": "Jarvis, tamamen telefonda geliştirilen kişisel yapay zekâ asistanıdır.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fidanhuseyin745-bit/Jarvis.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/fidanhuseyin745-bit/Jarvis/issues"
+  },
+  "homepage": "https://github.com/fidanhuseyin745-bit/Jarvis#readme",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  },
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  }
+}

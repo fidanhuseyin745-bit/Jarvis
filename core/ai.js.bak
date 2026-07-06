@@ -1,0 +1,80 @@
+'use strict';
+
+const { EventEmitter } = require('events');
+const { performance } = require('perf_hooks');
+
+class AIManager extends EventEmitter {
+  constructor(core) {
+    super();
+
+    this.core = core;
+
+    this.providers = new Map();
+    this.sessions = new Map();
+
+    this.search = core?.search || null;
+    this.memory = core?.memory || null;
+    this.logger = core?.logger || console;
+    this.config = core?.config || null;
+
+    this.stats = {
+      totalRequests: 0,
+      failedRequests: 0,
+      totalTokensUsed: 0
+    };
+  }
+}
+  registerProvider(provider) {
+    if (!provider || !provider.name) {
+      throw new Error('Invalid provider.');
+    }
+
+    this.providers.set(provider.name, provider);
+
+    this.logger.info?.(
+      `[AIManager] Provider registered: ${provider.name}`
+    );
+  }
+
+  getProvider(name) {
+    const provider = this.providers.get(name);
+
+    if (!provider) {
+      throw new Error(`Provider '${name}' not found.`);
+    }
+
+    return provider;
+  }
+
+  getProviders() {
+    return Array.from(this.providers.keys());
+  }
+
+  async _getSession(sessionId) {
+    if (this.sessions.has(sessionId)) {
+      return this.sessions.get(sessionId);
+    }
+
+    const session = {
+      id: sessionId,
+      messages: [],
+
+      addMessage(role, content) {
+        this.messages.push({
+          role,
+          content,
+          timestamp: Date.now()
+        });
+      },
+
+      getHistory() {
+        return this.messages;
+      }
+    };
+
+    this.sessions.set(sessionId, session);
+
+    return session;
+  }
+module.exports = AIManager;
+

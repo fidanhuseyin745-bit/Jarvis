@@ -1,0 +1,12 @@
+{
+  "logging": {
+    "enabled": true,
+    "level": "info"
+  },
+  "ai": {
+    "enabled": true
+  },
+  "memory": {
+    "enabled": true
+  }
+}

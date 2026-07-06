@@ -1,0 +1,73 @@
+'use strict';
+
+/**
+ * core/assistant.js
+ * Command Line Interface (CLI) for Jarvis
+ * Node.js 22+ Native
+ */
+
+const readline = require('node:readline/promises');
+const { stdin: input, stdout: output } = require('node:process');
+
+class Assistant {
+  constructor(core) {
+    this.core = core;
+    this.ai = this.core.getModule('ai');
+    this.memory = this.core.getModule('memory');
+    this.logger = this.core.getModule('logger');
+    
+    this.rl = null;
+    this.sessionId = 'termux-local-session';
+  }
+
+  async start() {
+    this.rl = readline.createInterface({ input, output });
+    this.logger?.info?.('[Assistant] Jarvis Terminal Entegrasyonu Aktif.');
+    console.log('\x1b[32m[Jarvis]\x1b[0m Sistem hazır. Komutlarınızı bekliyorum. (Çıkış için "exit" yazın)\n');
+    
+    while (true) {    
+  try {       
+ const command = await this.rl.question('\x1b[36mSen > \x1b[0m');
+        const trimmedCmd = command.trim();
+        
+        if (!trimmedCmd) continue;
+        
+        if (trimmedCmd.toLowerCase() === 'exit' || trimmedCmd.toLowerCase() === 'quit') {
+          this.logger?.info?.('[Assistant] Terminal oturumu kullanıcı tarafından kapatıldı.');
+          console.log('\x1b[32m[Jarvis]\x1b[0m Görüşmek üzere!');
+          break;
+        }
+ }
+this.rl.close(); 
+async _processCommand(command) {
+    if (this.memory?.save) {
+      this.memory.save(this.sessionId, { 
+        role: 'user', 
+        content: command, 
+        timestamp: Date.now() 
+      });
+    }
+
+    if (!this.ai || typeof this.ai.chat !== 'function') {
+      console.log('\x1b[33m[Jarvis (Offline)]\x1b[0m Yapay zeka modülü şu an yanıt veremiyor. Sistem komutlarını işlemeye devam edebilirim.');
+      return;
+    }
+
+    process.stdout.write('\x1b[32mJarvis > \x1b[0mDüşünüyor...\r');
+    
+    try {
+      const response = await this.ai.chat(this.sessionId, command, {
+        systemPrompt: 'Sen Jarvis adında, gelişmiş bir sistem asistanısın. Kısa, net ve hedefe yönelik cevaplar ver.'
+      });
+      
+      process.stdout.write('\x1b[2K\r'); 
+      console.log(`\x1b[32mJarvis > \x1b[0m${response}\n`);
+
+    } catch (error) {
+      process.stdout.write('\x1b[2K\r');
+      console.log(`\x1b[31mJarvis (Hata) > \x1b[0mYanıt oluşturulamadı: ${error.message}\n`);
+    }
+  }
+}
+
+module.exports = Assistant;
